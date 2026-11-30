@@ -1,0 +1,25 @@
+# Lungfish IGH repertoire analysis (verified reconstruction)
+
+The script reads the six `*_H-full` worksheets of `Data 12. IGH repertoire sequencing data(2).xlsx` directly. It does not require raw sequencing reads or germline sequences. The workbook is not modified. Use Python 3.11 or later.
+
+```bash
+pip install -r requirements.txt
+python IGH_verified_analysis.py "Data 12. IGH repertoire sequencing data(2).xlsx" --out IGH_results
+```
+
+Outputs: vector PDF figures, sample-level and sequence-level CSV tables, and `reference_checks.csv`. The script stops with an error if a numerical reference check fails. The published values are only used for independent validation, not as plot inputs.
+
+## Reproduced analyses
+
+- **Fig. 7A-C**: same-length CDR3 sequences connected at Levenshtein distance 1–2, using top 1,000 original clone records as seeds and the entire repertoire as candidate neighbors. Panel B averages over seed records (including repeated CDR3s); panel C uses V/J-matched seed-incident components containing at least five distinct sequences.
+- **Fig. 7D-E**: aggregate counts by identical nucleotide CDR3 within each fish; rank unique sequences; compute three-way intersections within groups and their union. Heatmap colors represent relative abundance with absent sequences masked. “Group-only” means shared by all three fish in that group, but not by all three in the other group.
+- **Fig. 7F**: group by IGHV and identical nucleotide CDR3. Compare complete CDR1, FR2, CDR2 and FR3 regions of equal individual lengths against the most abundant aggregated four-region variant. Require at least two comparable vendor records. Exclude variants with >5 nucleotide differences. Compute unique-variant and count-weighted rates per 1,000 nt within each set, then average within each fish and across the three fish per group.
+- **Fig. 7G**: exact representative sets recovered from Immunized-SP3, including the six-difference IGHV012 variant for display only; the quantitative Fig. 7F cutoff remains <=5. The two displayed sets are not independent evidence of SHM or selection.
+- **Fig. S12A**: Shannon entropy (natural logarithm) and 1 minus Pielou evenness, using individual clone records. The calculated means and individual values agree visually with the reference figure; exact unrounded reference values were not supplied.
+- **Fig. S12B**: unique nucleotide CDR3 rank-abundance curves; rank 101–1,000 abundance uses original clone records, averaged across fish.
+- **Fig. S12C**: mean number of original clone records at or above each abundance threshold.
+- **Fig. S12D-E**: Clone.Count-weighted Wu–Kabat coefficients for the 963 complete IGHV015 records from Immunized-SP1 with region lengths 29/8/17/8/37 aa; summarize 99 positions across five regions.
+
+## Validation and scope
+
+The actual supplied workbook was run end to end. All 60 checks passed (59 figure/manuscript numerical checks at the reported precision plus one internal complete-record count check). See the included `reference_checks.csv` and `input_qc.csv`. All 14 individual PDF outputs were produced. Panel S12B and panel 7G each produce two separate PDF files. Fig. 7A layout and Fig. 7E heatmap row ordering are deterministic reconstructions; original layout coordinates and exact graphic styling were not recovered. The code reproduces verified analysis values, not the original Illustrator composition. Fig. S12F is excluded because the original germline consensus and mutation classification procedure were not provided. No R/S calculation or inferred germline is included.

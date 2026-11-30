@@ -1,0 +1,6 @@
+cell2location
+scanpy>=1.9,<2
+numpy
+pandas
+matplotlib
+Pillow
