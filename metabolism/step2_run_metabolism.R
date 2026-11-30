@@ -15,8 +15,8 @@ if (length(args) != 3L) {
 object <- readRDS(args[1])
 if (!"celltype" %in% colnames(object[[]])) stop("Missing celltype metadata column.")
 if (anyNA(object[[]]$celltype)) stop("Missing celltype labels.")
-pathways <- readLines(args[2], warn = FALSE)
-pathways <- pathways[nzchar(trimws(pathways))]
+pathways <- trimws(readLines(args[2], warn = FALSE))
+pathways <- pathways[nzchar(pathways)]
 if (!length(pathways)) stop("The pathway list is empty.")
 
 # VISION is the default method in the original scMetabolism workflow.

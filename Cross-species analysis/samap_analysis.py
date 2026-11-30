@@ -69,7 +69,7 @@ def plot(args):
     from samap.analysis import get_mapping_scores, GenePairFinder
     from samap.utils import load_samap
 
-    if not 0 <= args.threshold <= 1:
+    if args.threshold is not None and not 0 <= args.threshold <= 1:
         raise ValueError("Alignment threshold must be between 0 and 1.")
     args.out.mkdir(parents=True, exist_ok=True)
     sm = load_samap(str(args.model))
@@ -88,14 +88,17 @@ def plot(args):
     prefix = "_".join(args.species)
     _, matrix = get_mapping_scores(sm, keys, n_top=0)
     matrix.to_csv(args.out / f"{prefix}_MappingTable.tsv", sep="\t")
-    links, depths = adjacent_links(matrix, args.species, args.threshold)
-    links.to_csv(args.out / f"{prefix}_sankey_links.tsv", sep="\t", index=False)
     gene_pairs = GenePairFinder(sm, keys=keys).find_all(thr=0.05)
     gene_pairs.to_csv(args.out / f"{prefix}_genepairs.tsv", sep="\t")
     fig, ax = plt.subplots(figsize=(9, 8))
     sc.pl.umap(sm.samap.adata, color="species", ax=ax, show=False)
     fig.savefig(args.out / f"{prefix}_umap.png", dpi=600, bbox_inches="tight")
     plt.close(fig)
+    if args.threshold is None:
+        return
+
+    links, depths = adjacent_links(matrix, args.species, args.threshold)
+    links.to_csv(args.out / f"{prefix}_sankey_links.tsv", sep="\t", index=False)
     if links.empty:
         print("No adjacent-species links at this threshold; Sankey plot skipped.")
         return
@@ -127,10 +130,10 @@ def main():
     run.add_argument("--maps", type=Path, required=True)
     run.add_argument("--out", type=Path, required=True)
     run.set_defaults(func=fit)
-    draw = sub.add_parser("plot", help="Export mapping scores and plots from a saved model")
+    draw = sub.add_parser("plot", help="Export mapping scores and plots from a trusted saved model")
     draw.add_argument("--species", type=species_ids, required=True, help="Species in Sankey order")
     draw.add_argument("--model", type=Path, required=True)
-    draw.add_argument("--threshold", type=float, required=True)
+    draw.add_argument("--threshold", type=float, help="Generate the Sankey plot at this score threshold")
     draw.add_argument("--celltype", default="celltype")
     draw.add_argument("--out", type=Path, required=True)
     draw.set_defaults(func=plot)

@@ -20,9 +20,26 @@ starting from processed Seurat or AnnData objects describe the required
 assays, metadata and filenames in their usage notes. Supply those processed
 objects before running the associated scripts.
 
-The IGH workflow takes the lungfish repertoire workbook supplied as
-Supplementary Data 11 as its input. Use the actual workbook filename in
-the command.
+The [IGH workflow](IGH_verified_analysis/README.md) reads the lungfish
+repertoire workbook supplied as Supplementary Data 11 and generates the
+plots, value tables and numerical check report.
+
+## Single-cell analysis dependencies
+
+The single-cell entry point uses Seurat v5, ggplot2 and dplyr. Install the
+packages for the modes you run.
+
+| Mode | Additional R packages |
+| --- | --- |
+| `harmony` | harmony |
+| `density` | Nebulosa, scales |
+| `average` | ComplexHeatmap |
+| `composition`, `harmony` composition plots | scales |
+| `sample-proportions` | ggsignif |
+| `monocle3` | Monocle 3 (v1.2.9 in the Methods), SeuratWrappers, SummarizedExperiment, igraph, patchwork, pheatmap |
+
+RColorBrewer supplies additional colors when many categories are plotted.
+The script lists the arguments for each mode under `--help`.
 
 ## Fig. 5E
 
@@ -43,5 +60,5 @@ contains additional B-cell subsets.
 
 Some workflows require study-specific inputs distributed separately.
 The cross-species workflow generates SAMap results. The single-cell
-plotting workflow takes those results as precomputed reductions. See the module documentation for panel-level coverage and
-validation notes.
+plotting workflow takes those results as precomputed reductions. See each
+module README for figure coverage, input requirements and validation notes.

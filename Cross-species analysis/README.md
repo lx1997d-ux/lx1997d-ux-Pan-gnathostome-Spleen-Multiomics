@@ -11,20 +11,20 @@ clustering script were not among the six files supplied.
 ## Dependencies
 
 - NCBI BLAST+ (`makeblastdb`, `blastp`; `blastx`, `tblastn`, `tblastx` for optional nucleotide inputs).
-- Python environment with SAMap 0.3.0 (the version reported in the manuscript),
-  its compatible `samalg`, Scanpy, pandas, NumPy, Matplotlib and the
-  SAMap-compatible `holoviews-samap` fork for the `depth_map` Sankey option.
-  Use the original environment where available; do not install incompatible
-  newer package versions into an existing working SAMap environment.
+- SAMap 0.3.0 ([upstream source](https://github.com/atarashansky/SAMap/tree/9b9cee3baade65f17730df89a98560cda3982292)),
+  with a compatible Python environment, `sam-algorithm`, Scanpy, pandas,
+  NumPy and Matplotlib. The 0.3.0 source declares legacy numba and h5py
+  requirements. Use the original working environment if available.
+  Sankey rendering requires the SAMap-compatible HoloViews fork.
 - R packages: Seurat, data.table, stringr, ape, tidytree, treeio, dendextend,
-  phangorn, phytools, ComplexHeatmap, eulerr, ggplot2, circlize, rstatix, ggpubr.
-- Original `metacell_downstream_functions` directory from the reference
-  implementation cited in the Supplementary Methods:
-  https://github.com/sebepedroslab/Stylophora_single_cell_atlas
-  (see `08_Cross_species_comparison.Rmd`). Use the exact version employed in
-  the original analysis if available. The helper scripts were not supplied,
-  so their source code is not bundled or reimplemented here. The repository
-  and helper APIs have not been independently checked in this environment.
+  phangorn, phytools, ComplexHeatmap, eulerr, ggplot2, circlize, rstatix,
+  ggpubr, LaplacesDemon and preprocessCore. The reference helpers also load
+  zoo, scales, RColorBrewer and viridis.
+- For KLD and the shared-gene violin, supply the original
+  `metacell_downstream_functions` directory. The
+  [public reference implementation](https://github.com/sebepedroslab/Stylophora_single_cell_atlas/tree/09960d488295c8ac46584b1725f9f5531efdb0c0/metacell_downstream_functions)
+  contains the four helper functions used by this script. The exact
+  revision used in the study has not been established.
 
 ## SAMap
 
@@ -57,16 +57,17 @@ python samap_analysis.py fit --species CP_MA_PA_XL_GG_MK \
     --h5ad data/h5ad --maps results/blast/maps --out results/samap.pkl
 ```
 
-3. Export mapping scores, individual and joint UMAPs, gene pairs and the
-   Sankey plot. Provide the original alignment-score threshold; it was not
-   specified in the uploaded plotting script. In the following command,
-   set the environment variable `ALIGN_THR` to the original numeric threshold
-   before running.
+3. Export mapping scores, individual and joint UMAPs, and gene pairs.
+   Only load a model you generated or obtained from a trusted source.
 
 ```sh
 python samap_analysis.py plot --species CP_MA_PA_XL_GG_MK \
-    --model results/samap.pkl --threshold "$ALIGN_THR" --out results/samap_plots
+    --model results/samap.pkl --out results/samap_plots
 ```
+
+To also generate the Sankey output, append `--threshold "$ALIGN_THR"`
+after setting `ALIGN_THR` to the original numeric alignment-score
+threshold. The original plotting snippet did not specify this value.
 
 The mapping table uses `get_mapping_scores(..., n_top=0)` and gene-pair
 identification retains `thr=0.05`. Sankey links are restricted to adjacent
@@ -91,8 +92,9 @@ Rscript cross_species_fc_kld.R fc data/CP_B.rds CP results/CP_FC.tsv
 Rscript cross_species_fc_kld.R fc data/MK_B.rds MK results/MK_FC.tsv
 ```
 
-2. Supply the original one-to-one ortholog table, in the format required by
-   `csps_create_crossspecies_object`, and the original helper directory.
+2. Supply the original headerless, two-column, tab-delimited one-to-one
+   ortholog table, with the species in the same order as the command, and
+   the original helper directory.
 
 ```sh
 Rscript cross_species_fc_kld.R kld CP MK results/CP_FC.tsv results/MK_FC.tsv \

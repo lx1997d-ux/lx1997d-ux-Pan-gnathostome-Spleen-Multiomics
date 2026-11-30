@@ -1,10 +1,10 @@
 # Lungfish IGH repertoire analysis (verified reconstruction)
 
-The script reads the six `*_H-full` worksheets of `Data 12. IGH repertoire sequencing data(2).xlsx` directly. It does not require raw sequencing reads or germline sequences. The workbook is not modified. Use Python 3.11 or later.
+The script reads the six `*_H-full` worksheets of `Data 11. IGH repertoire sequencing data.xlsx` directly. It does not require raw sequencing reads or germline sequences. The workbook is not modified. Use Python 3.11 or later. Run the commands below from the repository root, with the workbook in the working directory or its path supplied explicitly.
 
 ```bash
-pip install -r requirements.txt
-python IGH_verified_analysis.py "Data 12. IGH repertoire sequencing data(2).xlsx" --out IGH_results
+python -m pip install -r IGH_verified_analysis/requirements.txt
+python IGH_verified_analysis/IGH_verified_analysis.py "Data 11. IGH repertoire sequencing data.xlsx" --out IGH_results
 ```
 
 Outputs: vector PDF figures, sample-level and sequence-level CSV tables, and `reference_checks.csv`. The script stops with an error if a numerical reference check fails. The published values are only used for independent validation, not as plot inputs.
@@ -22,4 +22,4 @@ Outputs: vector PDF figures, sample-level and sequence-level CSV tables, and `re
 
 ## Validation and scope
 
-The actual supplied workbook was run end to end. All 60 checks passed (59 figure/manuscript numerical checks at the reported precision plus one internal complete-record count check). See the included `reference_checks.csv` and `input_qc.csv`. All 14 individual PDF outputs were produced. Panel S12B and panel 7G each produce two separate PDF files. Fig. 7A layout and Fig. 7E heatmap row ordering are deterministic reconstructions; original layout coordinates and exact graphic styling were not recovered. The code reproduces verified analysis values, not the original Illustrator composition. Fig. S12F is excluded because the original germline consensus and mutation classification procedure were not provided. No R/S calculation or inferred germline is included.
+The actual supplied workbook was run end to end. All 60 checks passed (59 figure/manuscript numerical checks at the reported precision plus one internal complete-record count check). A run writes `reference_checks.csv` and `input_qc.csv` to the output directory. All 14 individual PDF outputs were produced. Panel S12B and panel 7G each produce two separate PDF files. Fig. 7A layout and Fig. 7E heatmap row ordering are deterministic reconstructions; original layout coordinates and exact graphic styling were not recovered. The code reproduces verified analysis values, not the original Illustrator composition. Fig. S12F is excluded because the original germline consensus and mutation classification procedure were not provided. No R/S calculation or inferred germline is included.
