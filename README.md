@@ -21,7 +21,7 @@ assays, metadata and filenames in their usage notes. Supply those processed
 objects before running the associated scripts.
 
 The [IGH workflow](IGH_verified_analysis/README.md) reads the lungfish
-repertoire workbook supplied as Supplementary Data 11 and generates the
+repertoire workbook supplied as Supplementary Data 12 and generates the
 plots, value tables and numerical check report.
 
 ## Single-cell analysis dependencies

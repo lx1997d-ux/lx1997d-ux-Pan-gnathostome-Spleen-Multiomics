@@ -1,10 +1,10 @@
 # Lungfish IGH repertoire analysis (verified reconstruction)
 
-The script reads the six `*_H-full` worksheets of `Data 11. IGH repertoire sequencing data.xlsx` directly. It does not require raw sequencing reads or germline sequences. The workbook is not modified. Use Python 3.11 or later. Run the commands below from the repository root, with the workbook in the working directory or its path supplied explicitly.
+The script reads the six `*_H-full` worksheets of `Data 12. IGH repertoire sequencing data.xlsx` directly. It does not require raw sequencing reads or germline sequences. The workbook is not modified. Use Python 3.11 or later. Run the commands below from the repository root, with the workbook in the working directory or its path supplied explicitly.
 
 ```bash
 python -m pip install -r IGH_verified_analysis/requirements.txt
-python IGH_verified_analysis/IGH_verified_analysis.py "Data 11. IGH repertoire sequencing data.xlsx" --out IGH_results
+python IGH_verified_analysis/IGH_verified_analysis.py "Data 12. IGH repertoire sequencing data.xlsx" --out IGH_results
 ```
 
 Outputs: vector PDF figures, sample-level and sequence-level CSV tables, and `reference_checks.csv`. The script stops with an error if a numerical reference check fails. The published values are only used for independent validation, not as plot inputs.

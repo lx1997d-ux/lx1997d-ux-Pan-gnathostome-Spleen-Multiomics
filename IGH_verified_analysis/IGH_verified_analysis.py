@@ -1,4 +1,4 @@
-"""Reproduce the verified lungfish IGH repertoire analyses from Supplementary Data 11.
+"""Reproduce the verified lungfish IGH repertoire analyses from Supplementary Data 12.
 
 Figure 7A-G and Figure S12A-E. Figure S12F is intentionally excluded.
 """
