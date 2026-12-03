@@ -1,6 +1,6 @@
-"""Reproduce the verified lungfish IGH repertoire analyses from Supplementary Data 12.
+"""Reproduce the verified lungfish IGH repertoire analyses from Supplementary Data 11.
 
-Figure 7A-G and Figure S12A-E. Figure S12F is intentionally excluded.
+Figure 7a–g and Supplementary Figure 12a–e.
 """
 import argparse
 from collections import Counter
@@ -27,7 +27,7 @@ GROUPS = ['Control', 'Immunized']
 COLORS = {'Control': '#367dab', 'Immunized': '#cb535d'}
 REGIONS = ['FR1', 'CDR1', 'FR2', 'CDR2', 'FR3']
 VREG = REGIONS[1:]
-TOP_N = [0, 100, 200, 300, 500, 1000, 1500, 2000, 2500, 3000]
+TOP_N = [0, 100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000]
 THRESHOLDS = [.0001, .0003, .001]
 
 def load_data(path):
@@ -109,6 +109,7 @@ def component_layout(G):
 
 def networks(samples,out):
     rows=[]; edge_rows=[]; components=[]
+    node_rows = []
     fig,axs=plt.subplots(2,3,figsize=(8,5))
     for ax,s,label in zip(axs.flat,SAMPLES,LABELS):
         d=samples[s]; seeds=d.head(1000); u=set(seeds.cdr3)
@@ -130,11 +131,20 @@ def networks(samples,out):
         # Layout is deterministic, but not the archived original coordinates.
         pos=component_layout(G)
         counts=unique_cdr3(d)
-        sizes=[max(.3,min(25,5000*counts.get(x,0)/d['count'].sum())) for x in G]
+        total_count = d['count'].sum()
+        seed_counts = seeds.cdr3.value_counts()
+        for cdr3 in sorted(G):
+            count = counts[cdr3]
+            node_rows.append((s, cdr3, count, count / total_count,
+                              seed_counts.get(cdr3, 0), G.degree(cdr3)))
+        sizes=[max(.3,min(25,5000*counts.get(x,0)/total_count)) for x in G]
         nx.draw_networkx_edges(G,pos,ax=ax,width=.18,alpha=.20,edge_color='#888888')
         nx.draw_networkx_nodes(G,pos,ax=ax,node_size=sizes,node_color='#777777',linewidths=0,alpha=.6)
         ax.set_title(label);ax.axis('off')
     save(fig,out,'Fig7A');t=pd.DataFrame(rows);table(t,out,'Fig7BC_values')
+    table(pd.DataFrame(node_rows, columns=[
+        'sample', 'cdr3', 'count', 'relative_abundance', 'seed_records', 'degree'
+    ]), out, 'Fig7A_nodes')
     table(pd.DataFrame(edge_rows,columns=['sample','cdr3_1','cdr3_2']),out,'Fig7A_edges')
     table(pd.DataFrame(components,columns=['sample','v','j','component','cdr3']),out,'Fig7C_components')
     for panel,col,y,digits in [('B','mean_neighbors','Mean number of neighbors',2),('C','components_ge5','V/J-matched components (>=5 CDR3s)',0)]:
