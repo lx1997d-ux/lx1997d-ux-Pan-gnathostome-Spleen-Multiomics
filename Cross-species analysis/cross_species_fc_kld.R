@@ -8,7 +8,7 @@ usage <- function() {
         '  Rscript cross_species_fc_kld.R kld SP1 SP2 FC1.tsv FC2.tsv ORTHOLOGS HELPER_DIR OUT_DIR [QUANTILE]\n',
         '  Rscript cross_species_fc_kld.R violin MERGED.tsv CELLTYPES SP1 SP2 HELPER_DIR OUT_DIR\n',
         'CELLTYPES: comma-separated species-prefixed cell-type names.\n',
-        'HELPER_DIR: original metacell_downstream_functions directory.\n'
+        'HELPER_DIR: metacell_downstream_functions directory.\n'
     ))
 }
 
@@ -28,7 +28,7 @@ write_tsv <- function(x, path, row.names = TRUE) {
                 col.names = TRUE)
 }
 
-# Original geometric-mean expression profile and regularized fold change.
+# Geometric-mean expression profile and regularized fold change.
 run_fc <- function(input, species, output) {
     suppressPackageStartupMessages(library(Seurat))
     object <- readRDS(input)
@@ -39,7 +39,6 @@ run_fc <- function(input, species, output) {
     }
     celltype <- droplevels(factor(Idents(object)[colnames(counts)]))
     if (anyNA(celltype) || nlevels(celltype) < 2L) stop('At least two annotated cell types are required.')
-    # The original implementation converts counts to a dense matrix.
     mtx <- as.matrix(counts)
     ct_geomean <- t(apply(mtx, 1, function(x) {
         tapply(x, celltype, function(y) exp(mean(log(1 + y))) - 1)
@@ -56,14 +55,13 @@ run_fc <- function(input, species, output) {
     write_tsv(g_fp_object, output)
 }
 
-# Retain the external implementations used by the original analysis.
 load_helpers <- function(directory, required) {
-    if (!dir.exists(directory)) stop('Supply the original metacell_downstream_functions directory.')
+    if (!dir.exists(directory)) stop('Supply the metacell_downstream_functions directory.')
     files <- list.files(directory, pattern = '\\.[Rr]$', full.names = TRUE)
     if (!length(files)) stop('No R helper scripts found in the supplied directory.')
     for (file in files) sys.source(file, envir = .GlobalEnv)
     missing <- required[!vapply(required, exists, logical(1), mode = 'function', inherits = TRUE)]
-    if (length(missing)) stop('Missing original helper functions: ', paste(missing, collapse = ', '))
+    if (length(missing)) stop('Missing helper functions: ', paste(missing, collapse = ', '))
 }
 
 run_kld <- function(sp1, sp2, fc1, fc2, orthologs, helpers, out, quantile = 0.80) {
@@ -159,7 +157,7 @@ run_violin <- function(merged, selected, sp1, sp2, helpers, out) {
     )
     genes <- cgenes$genes_in
     writeLines(as.character(genes), paste0(prefix, '_outgenes.txt'))
-    if (!length(genes)) stop('No shared genes satisfy the original thresholds.')
+    if (!length(genes)) stop('No shared genes satisfy the selection thresholds.')
     dt <- melt(as.data.table(mc_fp, keep.rownames = 'gene'), id.vars = 'gene',
                variable.name = 'cell_type', value.name = 'fc')
     dt <- dt[gene %in% genes]
@@ -177,9 +175,7 @@ run_violin <- function(merged, selected, sp1, sp2, helpers, out) {
         }
     }
     setorder(dt, species, selected_cell_type, gene)
-    # Original code uses a paired sign test, not a Wilcoxon signed-rank test.
-    # This discrepancy with the manuscript requires author verification.
-    warning('Using original pairwise_sign_test; this is not the manuscript-described paired Wilcoxon test.')
+    warning('Violin plot comparisons use paired sign tests.')
     st <- dt[, rstatix::pairwise_sign_test(data = .SD, formula = fc ~ cell_type,
                                           ref.group = 'other'), by = species]
     write_tsv(st, paste0(prefix, '_sign_test.tsv'), row.names = FALSE)

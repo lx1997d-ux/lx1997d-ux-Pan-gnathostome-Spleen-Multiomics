@@ -6,8 +6,7 @@ usage() {
 Usage: bash map_genes.sh --tr1 FASTA --t1 prot|nucl --n1 ID \
                          --tr2 FASTA --t2 prot|nucl --n2 ID \
                          [--threads 8] [--out results/blast]
-Species IDs must match the SAMap species keys. Use prot for both inputs
-for the proteome comparison described in the manuscript.
+Species IDs must match the SAMap species keys. Use prot for proteome inputs.
 HELP
 }
 threads=8

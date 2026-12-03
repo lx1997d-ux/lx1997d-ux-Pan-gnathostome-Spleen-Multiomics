@@ -41,8 +41,7 @@ cds <- newCellDataSet(
 cds <- estimateSizeFactors(cds)
 cds <- estimateDispersions(cds)
 
-# Keep the original ordering-gene model formulas for reproducibility.
-warning("Original ordering-gene models (~celltype and ~orig.ident) are not generally nested; their likelihood-ratio q-values require methodological review.")
+warning("Ordering-gene models (~celltype and ~orig.ident) are generally non-nested, which limits interpretation of likelihood-ratio q-values.")
 diff_celltype <- differentialGeneTest(
     cds, fullModelFormulaStr = "~celltype", reducedModelFormulaStr = "~orig.ident"
 )

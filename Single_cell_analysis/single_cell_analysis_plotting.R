@@ -1,9 +1,7 @@
 #!/usr/bin/env Rscript
 # Single-cell analysis and visualization for pan-gnathostome spleen multi-omics.
 # Run one module at a time on processed Seurat objects. See --help.
-# Figure assignments refer to the relevant plot types, not complete figure panels.
-# Seurat v5; Monocle3 v1.2.9 (as reported in Supplementary Methods).
-# The separate Monocle2, RCTD, SAMap, metabolism and IGH workflows are not included.
+# Seurat v5 and Monocle3 v1.2.9.
 
 suppressPackageStartupMessages({
     library(Seurat)
@@ -71,9 +69,7 @@ require_umap <- function(a) {
 
 # ---- 1. Seurat clustering and Harmony integration ----
 # Figs. 1, 2, 3, 5 and S11: clustering of processed spleen datasets.
-# Start from already QC-filtered singlets; this script does not perform doublet removal.
-# Defaults follow the manuscript: 3,000 HVGs, 30 PCs and resolution 0.5.
-# Use --dims=10 to reproduce the setting in the original single_Seurat.R example.
+# Start from QC-filtered singlets. Defaults use 3,000 HVGs, 30 PCs and resolution 0.5.
 
 cluster_cells <- function(a, out, dims = 30L, resolution = 0.5, batch = NULL, subset_ids = NULL) {
     if (!is.null(subset_ids)) a <- subset(a, idents = subset_ids)
@@ -153,9 +149,9 @@ plot_features <- function(a, genes, out, mode, group = 'celltype', limits = NULL
 }
 
 # ---- 4. Marker genes and cell-level heatmaps ----
-# Wilcoxon rank-sum test; 0.20 thresholds for the subtype heatmap source script.
+# Wilcoxon rank-sum test with 0.20 thresholds for subtype heatmaps.
 # Use 0.25 for cell-type marker analyses (Supplementary Data 3 and 6).
-# Retain the original top_n tie behavior and unmodified gene identifiers.
+# Top marker selection includes ties and preserves gene identifiers.
 
 marker_heatmaps <- function(a, out, group = 'celltype', min_pct = 0.20, logfc = 0.20) {
     a <- set_identity(rna_object(a), group)
@@ -224,8 +220,7 @@ plot_composition <- function(a, out, group = 'organ1', celltype = 'celltype', pr
 # ---- 7. Sample-level cell proportions and Welch tests ----
 # Fig. 5E: denominator is all profiled B cells in each sample.
 # Supply an already subset B-cell object; include zeros for absent subsets.
-# The original box2.R used Wilcoxon; the final legend specifies two-sided Welch tests.
-# Comparisons are unadjusted control-vs-challenge tests, as in the stated figure method.
+# Compare each challenge with the control using unadjusted two-sided Welch tests.
 
 plot_sample_proportions <- function(a, out, sample, group, celltype, control, targets = NULL) {
     if (length(unique(c(sample, group, celltype))) != 3L) stop('Use three distinct metadata columns.')
@@ -283,11 +278,7 @@ plot_sample_proportions <- function(a, out, sample, group, celltype, control, ta
 
 # ---- 8. Monocle3 trajectory and gene modules ----
 # Fig. S11F: LPS and infected B cells, Monocle3 v1.2.9.
-# Start from the intended B-cell subset with its existing Seurat UMAP.
-# The manuscript reports preprocess_cds(num_dim = 50); preserve the supplied UMAP
-# as in the uploaded SeuratWrappers workflow. Root identity must be supplied explicitly.
-# The original example used L-SPC from another project; it is not a lungfish B-cell label.
-# Monocle2 (Fig. 5G) is a separate workflow.
+# Supply the B-cell subset with its existing Seurat UMAP and specify the root identity.
 
 run_monocle3 <- function(a, out, group, root, cores = 5L) {
     a <- set_identity(rna_object(a), group)

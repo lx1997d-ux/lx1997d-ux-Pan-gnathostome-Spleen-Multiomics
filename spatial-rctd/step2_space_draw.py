@@ -8,7 +8,7 @@ from pathlib import Path
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adata", type=Path, required=True, help="Spatial H5AD")
-    parser.add_argument("--weights", type=Path, required=True, help="RCTD TSV or legacy text .xls")
+    parser.add_argument("--weights", type=Path, required=True, help="Tab-delimited RCTD weights (.tsv or text .xls)")
     parser.add_argument("--show-celltype", "--show_celltype", required=True,
                         help="Comma-separated cell types")
     parser.add_argument("--out", type=Path, required=True, help="Output stem without extension")

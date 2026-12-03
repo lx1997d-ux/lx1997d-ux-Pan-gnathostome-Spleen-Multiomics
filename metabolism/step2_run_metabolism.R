@@ -19,7 +19,6 @@ pathways <- trimws(readLines(args[2], warn = FALSE))
 pathways <- pathways[nzchar(pathways)]
 if (!length(pathways)) stop("The pathway list is empty.")
 
-# VISION is the default method in the original scMetabolism workflow.
 scored <- sc.metabolism.Seurat(
     obj = object,
     method = "VISION",

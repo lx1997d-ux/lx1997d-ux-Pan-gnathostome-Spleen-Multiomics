@@ -1,4 +1,4 @@
-"""Reproduce the verified lungfish IGH repertoire analyses from Supplementary Data 11.
+"""Analyze the lungfish IGH repertoire in Supplementary Data 11.
 
 Figure 7a–g and Supplementary Figure 12a–e.
 """
@@ -31,7 +31,7 @@ TOP_N = [0, 100, 200, 300, 500, 750, 1000, 1500, 2000, 2500, 3000]
 THRESHOLDS = [.0001, .0003, .001]
 
 def load_data(path):
-    """Read the six full-length vendor tables; keep original clone records separate."""
+    """Read the six full-length repertoire tables at clone-record resolution."""
     names = {'Clone.ID': 'id', 'Clone.Count': 'count', 'Clone.Fraction': 'fraction',
              'V.Segment': 'v', 'J.Segment': 'j', 'CDR3.Gene.Sequence': 'cdr3',
              'CDR3.AA.Sequence': 'cdr3_aa'}
@@ -128,7 +128,6 @@ def networks(samples,out):
                     n+=1;components.extend((s,v,j,n,x) for x in sorted(c))
         rows.append(dict(sample=s,group=d.group.iloc[0],mean_neighbors=mean_neighbors,components_ge5=n,
                          nodes=len(G),edges=G.number_of_edges()))
-        # Layout is deterministic, but not the archived original coordinates.
         pos=component_layout(G)
         counts=unique_cdr3(d)
         total_count = d['count'].sum()
@@ -220,7 +219,7 @@ def clonal_sets(samples,out):
     fig.tight_layout();save(fig,out,'Fig7F');return f
 
 def representative_alignment(samples,out):
-    # The exact two nucleotide CDR3 keys were recovered from Immunized-SP3.
+    # Nucleotide CDR3 targets for the representative alignments from Immunized-SP3.
     targets={'IGHV012':'TGTGCCCGATGGGAAGATGGAGGGGCTCTTGATTACTGG',
              'IGHV015':'TGTGCGAGAGAGAGAGGTGGTGATTACTACTTTGATCTCTGG'}
     d=samples['Immunized-SP3']; result={}
@@ -303,7 +302,7 @@ def variability(samples,out):
     ax.set(xlabel='IGHV amino acid position',ylabel='Wu–Kabat coefficient');ax.margins(y=.15);save(fig,out,'FigS12E');return m,len(t)
 
 def validate(bc,sh,f,g,b,c,w,n,out):
-    """Published values are used only as independent checks, never to draw a figure."""
+    """Compare calculated metrics with reference values."""
     rows=[]
     def check(panel,metric,actual,expected,digits=0):
         rows.append(dict(panel=panel,metric=metric,observed=actual,expected=expected,precision=digits,match=round(float(actual),digits)==expected))

@@ -7,8 +7,7 @@ if (!length(args) %in% c(3L, 4L) || (length(args) == 4L && args[4] != "--header"
     stop("Usage: Rscript step1_map_orthologs.R INPUT.rds MAPPING.tsv OUTPUT.rds [--header]")
 }
 
-# Mapping columns: source-species gene, macaque ortholog gene symbol.
-# The original .xls mapping is a tab-delimited text file.
+# Supply a tab-delimited map of source gene IDs to macaque ortholog symbols.
 object <- readRDS(args[1])
 mapping <- read.delim(args[2], header = length(args) == 4L,
                       colClasses = "character", check.names = FALSE,

@@ -9,7 +9,7 @@ Analysis scripts and run instructions for the comparative spleen study.
 | Spatial cell-type mapping | [RCTD](spatial-rctd/README.md) |
 | B-cell trajectories | [Monocle 2](monocle/README.md) |
 | B-cell metabolic pathway scoring | [scMetabolism](metabolism/README.md) |
-| Lungfish IGH repertoire | [IGH analysis](IGH_verified_analysis/README.md) |
+| Lungfish IGH repertoire | [IGH analysis](IGH_analysis/README.md) |
 
 ## Data
 

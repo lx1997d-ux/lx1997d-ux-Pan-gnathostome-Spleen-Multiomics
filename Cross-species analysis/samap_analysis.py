@@ -34,7 +34,7 @@ def fit(args):
 
 
 def adjacent_links(matrix, order, threshold):
-    """Original Sankey rule: threshold, deduplicate and retain adjacent species."""
+    """Threshold and deduplicate Sankey links between adjacent species."""
     import numpy as np
     import pandas as pd
 
@@ -45,7 +45,7 @@ def adjacent_links(matrix, order, threshold):
     if not np.isfinite(values).all() or (values < 0).any():
         raise ValueError("Mapping scores must be finite and nonnegative.")
     if not np.allclose(values, values.T, rtol=1e-7, atol=1e-10):
-        raise ValueError("Asymmetric mapping scores: verify the original score direction before plotting.")
+        raise ValueError("Sankey plots require symmetric mapping scores.")
     depth = {sp: i for i, sp in enumerate(order)}
     nodes = list(matrix.index)
     node_depth = {node: depth[node.split('_', 1)[0]] for node in nodes}

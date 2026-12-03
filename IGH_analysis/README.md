@@ -8,8 +8,8 @@ six sample worksheets in `Data 11. IGH repertoire sequencing data.xlsx`.
 Use Python 3.11 or later. Run these commands from the repository root.
 
 ```sh
-python -m pip install -r IGH_verified_analysis/requirements.txt
-python IGH_verified_analysis/IGH_verified_analysis.py "Data 11. IGH repertoire sequencing data.xlsx" --out IGH_results
+python -m pip install -r IGH_analysis/requirements.txt
+python IGH_analysis/igh_analysis.py "Data 11. IGH repertoire sequencing data.xlsx" --out IGH_results
 ```
 
 The output directory contains PDF plots, CSV tables, and the numerical
